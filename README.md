@@ -53,3 +53,16 @@ The default language is English. Korean is available in Settings. Some messages 
 ## License
 
 MIT
+
+## Note
+
+This project was made with **vibe coding**: the code was mostly written by AI, and I tried it out and asked for changes.
+
+It is still rough in many places:
+
+- Expect bugs, especially on setups other than mine.
+- Not every feature has been fully tested on Windows.
+- The screen guide can point to the wrong spot, because the AI only estimates positions.
+- The code has not had a professional security review. Use it at your own risk.
+
+Bug reports and suggestions are welcome in Issues.
