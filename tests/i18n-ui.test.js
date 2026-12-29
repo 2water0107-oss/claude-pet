@@ -1,0 +1,22 @@
+// 설정 카드 토글 폭 회귀 방지 + 한국어/영어 언어 선택 연결 검사
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const root = path.join(__dirname, '..');
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+const html = read('settings.html');
+const css = read('settings.css');
+const i18n = read('i18n.js');
+const settings = read('settings.js');
+const main = read('main.js');
+const defaults = read('lib/settings.js');
+assert(html.includes('<script src="i18n.js"></script>'), 'i18n.js must load before settings.js');
+assert(html.includes('id="sec-language"'), 'language settings section must exist');
+assert(html.includes('<option value="ko">한국어</option>') && html.includes('<option value="en">English</option>'), 'Korean and English choices must exist');
+assert(html.includes('앱 전체 언어'), 'language setting must apply to the whole app');
+assert(css.includes('#main .skill .sk-head > label.switch') && css.includes('width: 44px !important') && css.includes('flex: 0 0 44px'), 'skill switch must keep a fixed width');
+assert(i18n.includes("'Gmail 새 메일 알림': 'Gmail New Email Alerts'") && i18n.includes('setLanguage'), 'English translation dictionary and language setter must exist');
+assert(settings.includes("api.saveSettings({ language })") && settings.includes('window.appI18n.setLanguage(language)'), 'language choice must persist and apply immediately');
+assert(main.includes("if (p.language === 'ko' || p.language === 'en') s.language = p.language"), 'main process must validate and save the language');
+assert(defaults.includes("language: 'en'"), 'English must be the default language');
+console.log('i18n UI OK');

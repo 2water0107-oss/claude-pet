@@ -1,0 +1,249 @@
+:root {
+  --ink: #e6eef2;
+  --dim: #8fa3b0;
+  --panel: #14202b;
+  --panel-2: #1b2b39;
+  --line: #2f4659;
+  --mint: #7fd6c8;
+  --err: #ff9a85;
+  --skin: #d97757;
+  --eye: #141414;
+  --font: "D2Coding", "Cascadia Mono", "Consolas", "Malgun Gothic", "Apple SD Gothic Neo", monospace;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden; background: transparent;
+  font-family: var(--font); color: var(--ink); user-select: none;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+.hidden { display: none !important; }
+
+/* 캐릭터 창: 200×164 고정, 아래쪽에 캐릭터 */
+#root { height: 100vh; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+/* ───────── 펫 ───────── */
+#pet-wrap {
+  position: relative;
+  width: 200px; height: 164px; flex: none;   /* 창 크기(200×164)와 같아야 생각 그림이 머리 위에 나옴 */
+  display: flex; justify-content: center; align-items: flex-end;
+  padding-bottom: 8px;
+}
+#think-fx { position: absolute; left: 0; top: 4px; width: 200px; height: 56px; pointer-events: none; display: none; overflow: visible; }
+#pet-wrap.think #think-fx { display: block; }
+/* 머리 위 소품을 쓰면 생각 그림을 줄여서 겹치지 않게 함 */
+#pet-wrap:has(#pet[data-items~="cap"], #pet[data-items~="crown"], #pet[data-items~="ribbon"], #pet[data-items~="flower"]) #think-fx { top: 0; transform: scale(.7); transform-origin: 50% 0; }
+#pet { display: block; cursor: grab; overflow: visible; }
+#pet.press { cursor: grabbing; }
+#pet.press #body-g { transform: translateY(2px); }
+
+.skin { fill: var(--skin); }
+.eye  { fill: var(--eye); }
+#shadow { fill: rgba(0, 0, 0, .28); pointer-events: none; }
+
+/* 가만히 있을 때 숨쉬듯 2칸씩 */
+#body-g { animation: breathe 1.8s steps(1) infinite; }
+@keyframes breathe {
+  0%, 49%   { transform: translateY(0); }
+  50%, 100% { transform: translateY(2px); }
+}
+
+#head, #eyes { transition: transform .07s linear; }
+#eyeL, #eyeR {
+  transform-box: fill-box; transform-origin: center;
+  transition: transform .06s linear;
+}
+#pet.blink #eyeL, #pet.blink #eyeR { transform: scaleY(.12); }
+
+/* 마우스가 가까이 오면 양팔을 살짝 든다 */
+#armL, #armR { transition: transform .12s steps(2); }
+#pet.near #armL, #pet.near #armR { transform: translateY(-5px); }
+
+/* 걷기: 다리 번갈아 + 몸 위아래 + 팔 흔들기 */
+#pet-wrap.walk .legA { animation: stepA .3s steps(1) infinite; }
+#pet-wrap.walk .legB { animation: stepB .3s steps(1) infinite; }
+@keyframes stepA { 0%, 49% { transform: translate(2px, -7px); } 50%, 100% { transform: translate(-2px, 0); } }
+@keyframes stepB { 0%, 49% { transform: translate(-2px, 0); } 50%, 100% { transform: translate(2px, -7px); } }
+#pet-wrap.walk #body-g { animation: walkbob .3s steps(1) infinite; }
+@keyframes walkbob { 0%, 49% { transform: translateY(0); } 50%, 100% { transform: translateY(2px); } }
+#pet-wrap.walk #armL { animation: swingL .6s steps(1) infinite; }
+#pet-wrap.walk #armR { animation: swingR .6s steps(1) infinite; }
+@keyframes swingL { 0%, 49% { transform: translateY(-4px); } 50%, 100% { transform: translateY(3px); } }
+@keyframes swingR { 0%, 49% { transform: translateY(3px); } 50%, 100% { transform: translateY(-4px); } }
+
+/* 미끄러질 때: 진행 방향으로 몸이 기울고 다리는 곧게 */
+#pet-wrap.slide #pet { transform-origin: 50% 100%; transform: skewX(calc(var(--dir, 1) * -9deg)); }
+#pet-wrap.slide #body-g { animation: none; }
+
+/* 답이 오면 폴짝 */
+#pet-wrap.hop #pet { animation: hop .42s steps(6) 1; }
+@keyframes hop {
+  0%   { transform: translateY(0); }
+  40%  { transform: translateY(-14px); }
+  100% { transform: translateY(0); }
+}
+
+/* 생각 중에는 몸이 살짝 흔들린다 */
+#pet-wrap.think #head { animation: wobble .5s steps(1) infinite; }
+@keyframes wobble {
+  0%, 49% { transform: translateX(-1px); }
+  50%, 100% { transform: translateX(1px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #body-g, #pet-wrap.think #head { animation: none; }   /* 걷기 모션은 항상 보이도록 제외 */
+}
+
+/* ───────── 표정 (눈 모양 바꾸기) ───────── */
+.fx { display: none; }
+#pet[data-face="happy"] .fx-happy, #pet[data-face="wink"] .fx-wink, #pet[data-face="sleepy"] .fx-sleepy,
+#pet[data-face="dizzy"] .fx-dizzy, #pet[data-face="sparkle"] .fx-sparkle, #pet[data-face="heart"] .fx-heart,
+#pet[data-face="sad"] .fx-sad, #pet[data-face="angry"] .fx-angry { display: inline; }
+#pet[data-face="happy"] #eyeL, #pet[data-face="happy"] #eyeR, #pet[data-face="sleepy"] #eyeL, #pet[data-face="sleepy"] #eyeR,
+#pet[data-face="dizzy"] #eyeL, #pet[data-face="dizzy"] #eyeR, #pet[data-face="sparkle"] #eyeL, #pet[data-face="sparkle"] #eyeR,
+#pet[data-face="heart"] #eyeL, #pet[data-face="heart"] #eyeR, #pet[data-face="wink"] #eyeR { visibility: hidden; }
+#pet[data-face="surprised"] #eyeL, #pet[data-face="surprised"] #eyeR { transform: scale(1.3, 1.25); }
+#pet[data-face="angry"] #eyeL, #pet[data-face="angry"] #eyeR { transform: scaleY(.7); }
+#pet[data-face="sad"] #eyeL, #pet[data-face="sad"] #eyeR { transform: scaleY(.85); }
+#pet[data-face] .eye { transition: none; }
+.zzz { font: 700 13px var(--font); fill: #e6eef2; animation: zfloat 1.6s steps(4) infinite; }
+.zzz.z2 { animation-delay: .8s; }
+@keyframes zfloat { 0% { opacity: 0; transform: translate(0, 4px); } 30%, 80% { opacity: 1; } 100% { opacity: 0; transform: translate(4px, -6px); } }
+.fx-heart > g { animation: beat .6s steps(1) infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes beat { 0%, 49% { transform: scale(1); } 50%, 100% { transform: scale(1.12); } }
+.fx-dizzy > g { animation: dizzy .5s steps(1) infinite; }
+@keyframes dizzy { 0%, 49% { transform: translate(-1px, -1px); } 50%, 100% { transform: translate(1px, 1px); } }
+.tear { animation: tear 1.2s steps(5) infinite; }
+@keyframes tear { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(10px); opacity: 0; } }
+.fx-sparkle > g { animation: beat .5s steps(1) infinite; transform-box: fill-box; transform-origin: center; }
+#pet[data-face="sleepy"] #body-g { animation-duration: 3.2s; }     /* 잠들면 숨을 천천히 */
+
+/* ───────── 생각하는 중: 머리 위에 돌아가며 나오는 그림들 ───────── */
+.th { display: none; }
+#pet-wrap[data-scene="bubble"] .th-bubble, #pet-wrap[data-scene="bulb"] .th-bulb, #pet-wrap[data-scene="question"] .th-question,
+#pet-wrap[data-scene="gears"] .th-gears, #pet-wrap[data-scene="magnify"] .th-magnify, #pet-wrap[data-scene="loading"] .th-loading,
+#pet-wrap[data-scene="sparkle"] .th-sparkle, #pet-wrap[data-scene="code"] .th-code { display: inline; }
+.th-bubble { animation: bob 1.6s steps(2) infinite; }
+@keyframes bob { 0%, 49% { transform: translateY(0); } 50%, 100% { transform: translateY(-2px); } }
+.dot { animation: dotblink 1.2s steps(1) infinite; opacity: .2; }
+.dot.d1 { animation-delay: .3s; } .dot.d2 { animation-delay: .6s; }
+@keyframes dotblink { 0%, 33% { opacity: .2; } 34%, 100% { opacity: 1; } }
+.th-bulb { animation: flick 1.4s steps(1) infinite; }
+@keyframes flick { 0%, 20% { opacity: .35; } 21%, 30% { opacity: 1; } 31%, 40% { opacity: .35; } 41%, 100% { opacity: 1; } }
+.th-bulb .rays { animation: rays .7s steps(1) infinite; }
+@keyframes rays { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.th-question { animation: hopq .8s steps(2) infinite; }
+@keyframes hopq { 0%, 49% { transform: translateY(0); } 50%, 100% { transform: translateY(-4px); } }
+.gearA { animation: gspin 2.4s steps(8) infinite; }
+.gearB { animation: gspin 2.4s steps(8) infinite reverse; }
+@keyframes gspin { to { transform: rotate(360deg); } }
+.th-magnify { animation: scan 2.4s steps(6) infinite alternate; }
+@keyframes scan { from { transform: translateX(-26px); } to { transform: translateX(26px); } }
+.blk { animation: fill 2.4s steps(1) infinite; opacity: 0; }
+.blk.b1 { animation-delay: .35s; } .blk.b2 { animation-delay: .7s; } .blk.b3 { animation-delay: 1.05s; } .blk.b4 { animation-delay: 1.4s; } .blk.b5 { animation-delay: 1.75s; }
+@keyframes fill { 0% { opacity: 1; } 99%, 100% { opacity: 1; } }
+.tw { animation: twinkle 1s steps(1) infinite; transform-box: fill-box; transform-origin: center; }
+.tw.t1 { animation-delay: .2s; } .tw.t2 { animation-delay: .4s; } .tw.t3 { animation-delay: .6s; } .tw.t4 { animation-delay: .8s; }
+@keyframes twinkle { 0%, 49% { opacity: 1; transform: scale(1); } 50%, 100% { opacity: .3; transform: scale(.6); } }
+.codetxt { font: 700 20px var(--font); fill: #7fd6c8; }
+.caret { animation: rays .8s steps(1) infinite; }
+/* 생각 장면에 맞춘 몸짓 */
+#pet-wrap[data-scene="magnify"] #armR { transform: translate(-6px, -16px); }
+#pet-wrap[data-scene="bulb"] #armR { transform: translateY(-14px); }
+#pet-wrap[data-scene="question"] #head { animation: tilt .9s steps(1) infinite; }
+@keyframes tilt { 0%, 49% { transform: translate(-2px, 0); } 50%, 100% { transform: translate(2px, 1px); } }
+#pet-wrap[data-scene="loading"] .legB { animation: tap .5s steps(1) infinite; }
+@keyframes tap { 0%, 49% { transform: translateY(0); } 50%, 100% { transform: translateY(-3px); } }
+
+/* ───────── 공중 / 착지 ───────── */
+#pet-wrap.air #armL, #pet-wrap.air #armR { animation: flail .3s steps(1) infinite; }
+@keyframes flail { 0%, 49% { transform: translateY(-14px); } 50%, 100% { transform: translateY(-6px); } }
+#pet-wrap.air .legA { animation: dangleA .3s steps(1) infinite; }
+#pet-wrap.air .legB { animation: dangleB .3s steps(1) infinite; }
+@keyframes dangleA { 0%, 49% { transform: translateY(3px); } 50%, 100% { transform: translateY(0); } }
+@keyframes dangleB { 0%, 49% { transform: translateY(0); } 50%, 100% { transform: translateY(3px); } }
+#pet-wrap.squash #pet { transform-origin: 50% 100%; animation: squash .3s steps(5) 1; }
+@keyframes squash {
+  0%   { transform: scale(1.2, .76); }
+  60%  { transform: scale(.96, 1.06); }
+  100% { transform: scale(1, 1); }
+}
+
+/* ───────── 달리기 · 점프 · 몸짓 ───────── */
+#pet-wrap.run .legA { animation: stepA .16s steps(1) infinite; }
+#pet-wrap.run .legB { animation: stepB .16s steps(1) infinite; }
+#pet-wrap.run #body-g { animation: walkbob .16s steps(1) infinite; }
+#pet-wrap.run #armL { animation: swingL .32s steps(1) infinite; }
+#pet-wrap.run #armR { animation: swingR .32s steps(1) infinite; }
+#pet-wrap.run #pet { transform-origin: 50% 100%; transform: skewX(calc(var(--run-dir, 1) * -7deg)); }
+#pet-wrap.jump #armL, #pet-wrap.jump #armR { animation: cheer .3s steps(1) infinite; }
+@keyframes cheer { 0%, 49% { transform: translateY(-18px); } 50%, 100% { transform: translateY(-12px); } }
+#pet-wrap.jump .legA, #pet-wrap.jump .legB { animation: tuck .3s steps(1) infinite; }
+@keyframes tuck { 0%, 49% { transform: translateY(-6px); } 50%, 100% { transform: translateY(-3px); } }
+#pet-wrap.act-dance #pet { animation: dance .5s steps(1) infinite; transform-origin: 50% 100%; }
+@keyframes dance { 0% { transform: translate(-6px, 0) rotate(-5deg); } 25% { transform: translate(0, -10px); } 50% { transform: translate(6px, 0) rotate(5deg); } 75% { transform: translate(0, -10px); } 100% { transform: translate(-6px, 0) rotate(-5deg); } }
+#pet-wrap.act-dance #armL, #pet-wrap.act-dance #armR { animation: cheer .25s steps(1) infinite; }
+#pet-wrap.act-wave #armR { animation: wave .4s steps(1) infinite; }
+@keyframes wave { 0%, 49% { transform: translate(4px, -22px) rotate(-14deg); } 50%, 100% { transform: translate(8px, -22px) rotate(14deg); } }
+#pet-wrap.act-spin #pet { animation: spinx .7s steps(6) 2; transform-origin: 50% 100%; }
+@keyframes spinx { 0% { transform: scaleX(1); } 25% { transform: scaleX(.1); } 50% { transform: scaleX(-1); } 75% { transform: scaleX(.1); } 100% { transform: scaleX(1); } }
+#pet-wrap.act-sit #legs { transform: translateY(14px) scaleY(.35); transform-origin: 50% 100%; }
+#pet-wrap.act-sit #body-g { transform: translateY(12px); animation: none; }
+
+/* ───────── 새 생각 그림 ───────── */
+#pet-wrap[data-scene="hourglass"] .th-hourglass, #pet-wrap[data-scene="clock"] .th-clock, #pet-wrap[data-scene="coffee"] .th-coffee,
+#pet-wrap[data-scene="book"] .th-book, #pet-wrap[data-scene="rocket"] .th-rocket, #pet-wrap[data-scene="radar"] .th-radar,
+#pet-wrap[data-scene="dice"] .th-dice, #pet-wrap[data-scene="wave"] .th-waves { display: inline; }
+.grain { animation: grain .7s steps(4) infinite; }
+@keyframes grain { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
+.hand { animation: gspin 6s steps(12) infinite; }
+.hand.min { animation-duration: 1s; }
+.steam { animation: steam 1.4s steps(5) infinite; opacity: 0; }
+.steam.s2 { animation-delay: .5s; }
+@keyframes steam { 0% { transform: translateY(6px); opacity: 0; } 30% { opacity: .9; } 100% { transform: translateY(-8px); opacity: 0; } }
+.page { animation: flip 1.2s steps(4) infinite; transform-box: fill-box; transform-origin: left center; }
+@keyframes flip { 0% { transform: scaleX(1); } 50% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
+.th-rocket { animation: fly 1s steps(2) infinite; }
+@keyframes fly { 0%, 49% { transform: translateY(0); } 50%, 100% { transform: translateY(-5px); } }
+.flame { animation: rays .24s steps(1) infinite; }
+.sweep { animation: gspin 2s steps(8) infinite; }
+.blip { animation: rays 1s steps(1) infinite; } .blip.b2 { animation-delay: .5s; }
+.th-dice { animation: roll 1.6s steps(8) infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes roll { to { transform: rotate(360deg); } }
+.wv { animation: wavemove 1.2s steps(6) infinite; } .wv.w2 { animation-delay: .2s; } .wv.w3 { animation-delay: .4s; }
+@keyframes wavemove { 0% { opacity: .2; transform: translateX(-6px); } 50% { opacity: 1; } 100% { opacity: .2; transform: translateX(6px); } }
+#pet-wrap[data-scene="coffee"] #armR { transform: translate(-8px, -12px); }
+#pet-wrap[data-scene="book"] #armL, #pet-wrap[data-scene="book"] #armR { transform: translateY(-8px); }
+
+
+/* ───────── v3: 새 몸짓 · 소품 ───────── */
+.acc { display: none; }
+#pet[data-items~="cap"] .acc[data-acc="cap"], #pet[data-items~="crown"] .acc[data-acc="crown"], #pet[data-items~="ribbon"] .acc[data-acc="ribbon"],
+#pet[data-items~="glasses"] .acc[data-acc="glasses"], #pet[data-items~="scarf"] .acc[data-acc="scarf"], #pet[data-items~="flower"] .acc[data-acc="flower"] { display: inline; }
+#pet-wrap.act-stretch #pet { animation: stretchy 1.4s steps(1) 2; transform-origin: 50% 100%; }
+@keyframes stretchy { 0% { transform: scale(1, 1); } 30% { transform: scale(.94, 1.12); } 70% { transform: scale(.94, 1.12); } 100% { transform: scale(1, 1); } }
+#pet-wrap.act-stretch #armL, #pet-wrap.act-stretch #armR { transform: translateY(-26px); }
+#pet-wrap.act-clap #armL { animation: clapL .3s steps(1) infinite; }
+#pet-wrap.act-clap #armR { animation: clapR .3s steps(1) infinite; }
+@keyframes clapL { 0%, 49% { transform: translate(-6px, -16px); } 50%, 100% { transform: translate(10px, -16px); } }
+@keyframes clapR { 0%, 49% { transform: translate(6px, -16px); } 50%, 100% { transform: translate(-10px, -16px); } }
+#pet-wrap.act-shake #pet { animation: shaky .1s steps(1) infinite; transform-origin: 50% 100%; }
+@keyframes shaky { 0%, 49% { transform: translateX(-4px) rotate(-3deg); } 50%, 100% { transform: translateX(4px) rotate(3deg); } }
+/* 안 읽은 알림이 있으면 머리 옆에 작은 표시 */
+#pet-wrap { position: relative; }
+#pet-wrap[data-badge]::after {
+  content: attr(data-badge); position: absolute; right: 22px; top: 62px; min-width: 18px; height: 18px; padding: 0 4px;
+  background: #e5645a; color: #fff; font-size: 11px; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #14202b; pointer-events: none;
+}
+
+/* 벽에 숨은 상태: 캐릭터는 벽 안쪽으로 들어가 있고, 화면에 남은 30px 칸에 화살표만 보임 (누르면 다시 나옴) */
+#dock-tab {
+  display: none; position: absolute; top: 62px; width: 30px; height: 64px; padding: 0; z-index: 9;
+  border: 3px solid #14202b; background: var(--skin, #d97757); color: #14202b; font: 700 15px/1 monospace; cursor: pointer;
+}
+#dock-tab:hover { filter: brightness(1.12); }
+#dock-tab:active { transform: translateY(1px); }
+html.docked #dock-tab { display: block; }
+html.docked #pet-wrap { visibility: hidden; }
+html[data-dock="left"] #dock-tab { right: 0; }
+html[data-dock="right"] #dock-tab { left: 0; }
+html[data-dock="left"] #dock-tab::before { content: "\25B6"; }
+html[data-dock="right"] #dock-tab::before { content: "\25C0"; }

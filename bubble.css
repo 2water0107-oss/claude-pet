@@ -1,0 +1,36 @@
+/* 말풍선(알림) 창: 투명 창 안에 카드가 쌓이고, 캐릭터 쪽 한 변에 꼬리가 붙음 */
+:root { --ink: #e6eef2; --dim: #8fa3b0; --panel: #14202b; --panel-2: #1b2b39; --line: #2f4659; --mint: #7fd6c8; --err: #ff9a85; --skin: #d97757;
+  --font: "D2Coding", "Cascadia Mono", "Consolas", "Malgun Gothic", "Apple SD Gothic Neo", monospace; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; font-family: var(--font); color: var(--ink); user-select: none; font-size: 13px; }
+body { padding: 4px; }
+html.side-above body { padding-bottom: 16px; }
+html.side-below body { padding-top: 16px; }
+html.side-right body { padding-left: 16px; }
+html.side-left body { padding-right: 16px; }
+/* side-none: 화면 구석에 고정(캐릭터 옆이 아님) — 꼬리 없음 */
+html.side-none #tail { display: none; }
+#wrap { position: relative; height: 100%; }
+#stack { display: flex; flex-direction: column; gap: 8px; }
+html.side-below #stack { flex-direction: column-reverse; }
+.card { position: relative; background: var(--panel); box-shadow: 0 0 0 3px var(--line); padding: 9px 12px 10px; animation: pop .18s steps(3); }
+.card.warn { box-shadow: 0 0 0 3px #b9892f; } .card.urgent { box-shadow: 0 0 0 3px var(--skin); }
+@keyframes pop { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
+.card .hd { display: flex; align-items: center; gap: 6px; color: var(--mint); font-size: 12px; margin-bottom: 4px; }
+.card .hd .ic { font-size: 14px; } .card .hd .tt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card .x { width: 20px; height: 20px; border: 0; background: transparent; color: var(--dim); cursor: pointer; font-size: 12px; }
+.card .x:hover { background: var(--line); color: var(--ink); }
+.card .x.z { font-size: 12px; margin-right: 2px; }
+.card .ln { line-height: 1.5; word-break: break-word; white-space: pre-wrap; }
+.card .ln.first { color: var(--ink); } .card .ln + .ln { color: #c3d1d9; }
+.card .acts { display: flex; gap: 6px; margin-top: 8px; }
+.card .acts button { border: 0; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer; background: var(--skin); color: #1a0f0a; }
+.card .acts button:hover { filter: brightness(1.12); }
+.card .bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--skin); width: 100%; transform-origin: left; }
+/* 캐릭터를 가리키는 꼬리 (카드 더미 전체 기준) */
+#tail { position: absolute; width: 18px; height: 9px; background: var(--line);
+  clip-path: polygon(0 0, 100% 0, 100% 34%, 84% 34%, 84% 67%, 67% 67%, 67% 100%, 33% 100%, 33% 67%, 16% 67%, 16% 34%, 0 34%); }
+html.side-above #tail { left: calc(var(--tail, 100px) - 4px - 9px); bottom: -12px; }
+html.side-below #tail { left: calc(var(--tail, 100px) - 4px - 9px); top: -12px; transform: scaleY(-1); }
+html.side-right #tail { top: calc(var(--tail, 100px) - 4px - 4px); left: -15px; transform: rotate(90deg); }
+html.side-left #tail { top: calc(var(--tail, 100px) - 4px - 4px); right: -15px; transform: rotate(-90deg); }

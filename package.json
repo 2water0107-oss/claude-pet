@@ -1,0 +1,77 @@
+{
+  "name": "claude-pet",
+  "productName": "Claude Pet",
+  "version": "7.4.0",
+  "description": "A desktop pet for Windows that is also an AI assistant",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/layout.test.js && node tests/corner.test.js && node tests/dock.test.js && node tests/notify.test.js && node tests/fullscreen.test.js && node tests/theme.test.js && node tests/skills.test.js && node tests/settings.test.js && node tests/i18n-ui.test.js && node tests/i18n-app.test.js && node tests/i18n-runtime.test.js && node tests/wiring.test.js && node tests/main.integration.test.js",
+    "dist": "electron-builder --win portable",
+    "dist:setup": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.claudepet.app",
+    "productName": "ClaudePet",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload-*.js",
+      "pet.js",
+      "chat.js",
+      "panels.js",
+      "bubble.js",
+      "settings.js",
+      "i18n.js",
+      "theme.js",
+      "sound.js",
+      "fx.js",
+      "*.html",
+      "*.css",
+      "lib/**/*",
+      "assets/**/*",
+      "package.json",
+      "addons/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "ClaudePet.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Claude Pet",
+      "deleteAppDataOnUninstall": false,
+      "language": "1033",
+      "artifactName": "ClaudePet-Setup-${version}.exe"
+    }
+  },
+  "author": "claude-pet"
+}

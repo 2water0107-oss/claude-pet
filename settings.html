@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ko" data-i18n-page="settings">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>클로드 비서 설정</title>
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="settings.css">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div id="app">
+  <aside id="nav">
+    <div class="brand"><i class="led"></i><span>클로드 비서</span><small id="ver"></small></div>
+    <button type="button" data-sec="ai" class="on">🔌 연결 (AI)</button>
+    <button type="button" data-sec="notify">🔔 알림 · 방해 금지</button>
+    <button type="button" data-sec="skills">🧩 스킬</button>
+    <button type="button" data-sec="pet">🐾 캐릭터</button>
+    <button type="button" data-sec="mcp">🔗 MCP · 구글</button>
+    <button type="button" data-sec="tools">🛠 도구 · 단축키</button>
+    <button type="button" data-sec="search">🔎 파일 검색</button>
+    <button type="button" data-sec="privacy">🔒 개인정보 · 보안</button>
+    <button type="button" data-sec="migrate">💾 가져오기 · 내보내기</button>
+    <button type="button" data-sec="diag">🩺 문제 해결</button>
+    <button type="button" data-sec="theme">🎨 화면 · 테마</button>
+    <button type="button" data-sec="language">🌐 언어</button>
+    <button type="button" data-sec="about">ℹ 정보</button>
+    <button type="button" id="btn-full">⛶ 전체화면</button>
+    <div id="nav-status" class="nav-status"><i id="ai-led" class="led gray"></i><span id="ai-status-line">연결 확인 중…</span></div>
+  </aside>
+  <main id="main" class="view scroll">
+    <p id="set-note" class="note">변경하면 바로 저장됩니다.</p>
+
+    <section id="sec-ai" class="sec autosave">
+      <h2>연결 (AI)</h2>
+        <label>연결 방식
+          <select id="set-mode">
+            <option value="auto">자동 (키가 있으면 API, 없으면 Claude Code)</option>
+            <option value="cli">Claude Code (claude 명령)</option>
+            <option value="api">Claude API 키</option>
+            <option value="gemini">Gemini API 키</option>
+          </select>
+        </label>
+        <label>Claude 모델 <input id="set-model" type="text" spellcheck="false"></label>
+        <label>Gemini 모델 <input id="set-gmodel" type="text" spellcheck="false"></label>
+        <div id="oa-models"></div>
+        <h4>API 키 <span class="tag">여러 개 등록 · 한도가 끝나면 다음 키로 자동 전환</span></h4>
+        <div id="keys-all"></div>
+
+        <label>키 종류 <select id="keys-hint"><option value="">자동 구분 (sk-ant-… Claude · AIza…/AQ.… Gemini · gsk_… Groq · sk-or-… OpenRouter · sk-proj-… OpenAI · xai-… xAI)</option></select></label>
+        <label>한 번에 여러 개 붙여넣기 (한 줄에 키 하나, "이름: 키" 형식도 가능 · DeepSeek·Mistral·Together 등 앞글자로 구분이 안 되는 키는 위에서 종류를 고르십시오)
+          <textarea id="keys-bulk" rows="4" placeholder="sk-ant-api03-aaaa…&#10;내 두번째 계정: sk-ant-api03-bbbb…&#10;AQ.Ab8R…(AI Studio 키)&#10;gsk_…(Groq 키)" spellcheck="false" autocomplete="off"></textarea>
+        </label>
+        <div class="row">
+          <button id="keys-add" type="button" class="btn">키 등록</button>
+          <button id="set-test" type="button" class="btn ghost">연결 테스트</button>
+          <button id="keys-reset" type="button" class="btn ghost">쉬는 키 다시 쓰기</button>
+        </div>
+        <p id="keys-result" class="note"></p>
+        <p id="test-result" class="note"></p>
+    </section>
+
+    <section id="sec-notify" class="sec hidden">
+      <h2>알림 · 방해 금지</h2>
+      <p class="note">스킬(Gmail·일정 등)과 타이머·알람이 보내는 알림을 캐릭터가 <b>말풍선</b>으로 보여 줍니다. 대화창이 열려 있으면 대화창에 표시되고, 캐릭터를 숨겨 두었으면 윈도우 알림으로 나옵니다.</p>
+      <div class="card">
+        <label class="check"><input id="nt-on" type="checkbox"> 알림 켜기</label>
+        <label class="check"><input id="nt-sound" type="checkbox"> 알림 소리</label>
+        <div class="row">
+          <label>소리 종류
+            <select id="nt-soundtype"><option value="chime">차임 (기본)</option><option value="soft">부드럽게</option><option value="bell">종소리</option><option value="pop">톡</option></select>
+          </label>
+          <label>크기 <input id="nt-volume" type="range" min="0" max="100" step="5"></label>
+          <button id="nt-sound-test" type="button" class="btn ghost">미리듣기</button>
+        </div>
+        <label class="check"><input id="nt-speak" type="checkbox"> 알림을 소리 내어 읽어 주기 (윈도우 기본 음성)</label>
+        <label>말풍선 표시 시간 (초) <input id="nt-ttl" type="number" min="3" max="120" class="narrow"></label>
+        <label>알림이 뜨는 곳
+          <select id="nt-place">
+            <option value="bottom-right">화면 오른쪽 아래 (작업표시줄 위)</option>
+            <option value="bottom-left">화면 왼쪽 아래</option>
+            <option value="top-right">화면 오른쪽 위</option>
+            <option value="top-left">화면 왼쪽 위</option>
+            <option value="top-center">화면 위쪽 가운데</option>
+            <option value="pet">캐릭터 옆 (머리 위 → 아래 → 옆)</option>
+          </select>
+        </label>
+        <p class="note">화면 구석을 고르면 캐릭터가 어디 있든 알림은 그 자리에 쌓입니다. 캐릭터가 그 구석에 있으면 캐릭터를 가리지 않게 옆으로 비켜서 뜹니다. 대화창이 열려 있으면 대화창에 한 줄로 나옵니다.</p>
+        <label>다시 알림 (💤 버튼)
+          <select id="nt-snooze"><option value="0">사용 안 함</option><option value="5">5분 뒤</option><option value="10">10분 뒤</option><option value="30">30분 뒤</option><option value="60">1시간 뒤</option></select>
+        </label>
+        <label>윈도우 알림(토스트)
+          <select id="nt-toast"><option value="hidden">캐릭터가 숨겨져 있을 때만</option><option value="always">항상 함께 표시</option><option value="never">사용 안 함</option></select>
+        </label>
+      </div>
+      <div class="card">
+        <h3>방해 금지</h3>
+        <p id="nt-dnd-state" class="note"></p>
+        <div class="row"><button id="nt-dnd-on" type="button" class="btn ghost">계속 켜기</button><button id="nt-dnd-30" type="button" class="btn ghost">30분</button><button id="nt-dnd-60" type="button" class="btn ghost">1시간</button><button id="nt-dnd-180" type="button" class="btn ghost">3시간</button><button id="nt-dnd-off" type="button" class="btn">끄기</button></div>
+        <label class="check"><input id="nt-q-on" type="checkbox"> 정해 둔 시간에는 자동으로 방해 금지</label>
+        <div class="row"><input id="nt-q-from" type="time"><span>부터</span><input id="nt-q-to" type="time"><span>까지</span></div>
+        <label class="check"><input id="nt-focusq" type="checkbox"> 포모도로 '집중' 중에는 자동으로 방해 금지</label>
+        <label class="check"><input id="nt-autoq" type="checkbox"> 게임·영상 전체화면이나 발표 중에는 자동으로 방해 금지 (Windows)</label>
+        <p class="note">전체화면 확인은 켜 둔 동안 30초마다 윈도우의 '알림 받을 수 있는 상태' 정보만 읽습니다. 화면 내용은 보지 않습니다.</p>
+        <h3>방해 금지 중에도 알릴 스킬</h3>
+        <div id="nt-allow" class="row"></div>
+        <p class="note">체크한 스킬의 알림은 방해 금지 중에도 바로 뜹니다. 방해 금지 중에 다른 알림은 기록만 하고, 끝나면 놓친 알림 수를 알려 드립니다. 타이머·알람은 방해 금지 중에도 알립니다.</p>
+      </div>
+      <div class="row"><button id="nt-test" type="button" class="btn">알림 테스트</button><span id="nt-note" class="note"></span></div>
+      <h3>최근 알림</h3>
+      <div id="nt-hist"></div>
+      <div class="row"><button id="nt-clear" type="button" class="btn ghost">기록 지우기</button></div>
+    </section>
+
+    <section id="sec-skills" class="sec hidden">
+      <h2>스킬</h2>
+      <p class="note">스킬은 캐릭터에게 연결하는 기능입니다. 켜 두면 말을 걸지 않아도 필요할 때 먼저 알려 줍니다. 예) 새 Gmail이 오면 "Gmail이 왔습니다. 보낸 사람·제목·내용"을 말풍선으로.</p>
+      <div id="sk-list"></div>
+      <h3>내 스킬 <span class="tag">직접 만들거나 SKILL.md 폴더를 가져오기</span></h3>
+      <p class="note">지침(프롬프트)을 적고 언제 실행할지 연결하면 됩니다. 메일이 오면 답장 초안을 만들거나, 매일 아침 오늘의 한마디를 알려 주는 식입니다. 자동으로 실행될 때 AI는 파일·MCP 도구를 쓰지 않습니다. (메일 같은 바깥 글에 숨은 지시로부터 보호)</p>
+      <div class="row"><button id="sk-new" type="button" class="btn">+ 새 스킬 만들기</button><button id="sk-import" type="button" class="btn ghost">SKILL.md 폴더 가져오기</button><span id="sk-note" class="note"></span></div>
+      <div id="sk-custom"></div>
+      <div id="sk-editor" class="card hidden">
+        <h3 id="sk-ed-title">새 스킬</h3>
+        <div class="row"><input id="sk-ed-icon" type="text" maxlength="2" class="narrow" placeholder="🧩"><input id="sk-ed-name" type="text" maxlength="40" placeholder="스킬 이름 (예: 메일 답장 초안)"></div>
+        <input id="sk-ed-desc" type="text" maxlength="200" placeholder="한 줄 설명 (AI가 이 스킬을 언제 쓸지 판단하는 데 쓰입니다)">
+        <label>지침 (AI에게 시킬 내용)
+          <textarea id="sk-ed-prompt" rows="7" placeholder="예) 아래 메일에 보낼 정중한 답장 초안을 세 문장 이내로 써 주십시오. 메일 제목: {제목}"></textarea>
+        </label>
+        <p class="note">트리거에 따라 {보낸사람} {제목} {내용} {이름} {제목} {링크} 같은 값을 지침 안에 쓸 수 있습니다.</p>
+        <label>언제 실행할까요 <select id="sk-ed-trigger"></select></label>
+        <div id="sk-ed-at-row" class="row hidden"><span>매일</span><input id="sk-ed-at" type="time"></div>
+        <label>결과 보여 줄 곳 <select id="sk-ed-out"><option value="bubble">말풍선</option><option value="chat">대화창 (열어서 남김)</option></select></label>
+        <label class="check"><input id="sk-ed-ai" type="checkbox"> AI로 처리 (끄면 지침 문구를 그대로 알림으로 보여 줍니다)</label>
+        <label class="check"><input id="sk-ed-en" type="checkbox"> 사용</label>
+        <div class="row"><button id="sk-ed-save" type="button" class="btn">저장</button><button id="sk-ed-run" type="button" class="btn ghost">지금 실행해 보기</button><button id="sk-ed-del" type="button" class="btn ghost">삭제</button><button id="sk-ed-cancel" type="button" class="btn ghost">닫기</button></div>
+        <p id="sk-ed-result" class="note"></p>
+      </div>
+    </section>
+
+    <section id="sec-pet" class="sec autosave hidden">
+      <h2>캐릭터</h2>
+        <label class="check"><input id="set-walk" type="checkbox"> 알아서 걸어다니기</label>
+        <label class="check"><input id="set-grav" type="checkbox"> 중력 적용 (놓으면 떨어지고, 던질 수 있음)</label>
+        <label class="check"><input id="set-edge" type="checkbox"> 벽에 붙이면 숨기기 (화면 왼쪽·오른쪽 벽에 끌어다 놓으면 벽 안쪽으로 숨고, 화살표를 누르면 다시 나옴)</label>
+        <label class="check"><input id="set-top" type="checkbox"> 항상 위에 표시</label>
+        <label class="check"><input id="set-login" type="checkbox"> 윈도우 시작할 때 자동 실행</label>
+        <label>몸 색 <select id="set-petcolor"></select></label>
+        <div class="row chips" id="set-petitems"></div>
+        <label>눈 간격 <span id="eye-gap-val" class="note"></span><input id="set-eyegap" type="range" min="-8" max="8" step="1"></label>
+        <label>눈 높이 <span id="eye-dy-val" class="note"></span><input id="set-eyedy" type="range" min="-8" max="8" step="1"></label>
+        <div class="row"><button id="eye-reset" type="button" class="btn ghost">눈 위치 기본값</button></div>
+        <div class="row"><button id="chat-size-reset" type="button" class="btn ghost">대화창 크기 초기화</button><span class="note">대화창 가장자리를 끌면 크기를 바꿀 수 있습니다.</span></div>
+    </section>
+
+    <section id="sec-mcp" class="sec hidden">
+      <h2>MCP · 구글 연결</h2>
+      <div class="row between">
+        <span id="mcp-count" class="note">연결된 MCP 없음</span>
+        <button id="mcp-master" type="button" class="btn ghost">MCP 전체 끄기</button>
+      </div>
+      <p class="note">Claude Code 없이 MCP 서버에 직접 연결합니다. 연결된 서버의 도구는 <b>Claude · Gemini · Groq API 키</b>로 대화할 때 AI가 사용합니다.</p>
+      <details id="g-box" open>
+        <summary>Google 계정으로 연결 (Gmail · 캘린더 · 드라이브 …)</summary>
+        <p class="note" id="g-state">확인 중…</p>
+        <div id="g-setup" class="hidden">
+          <p class="note">처음 한 번만 필요합니다. 구글 클라우드에서 "데스크톱 앱" 클라이언트(AI 에이전트용)를 만들고, 내려받은 JSON 파일을 아래에서 고르십시오. 그 뒤로는 로그인만 하면 키를 찾을 필요가 없습니다.</p>
+          <div class="row"><button id="g-open" type="button" class="btn ghost">설정 페이지 열기</button><button id="g-import" type="button" class="btn">JSON 파일 고르기</button></div>
+          <details><summary>ID·비밀번호를 직접 입력</summary>
+            <input id="g-id" type="text" placeholder="클라이언트 ID (…apps.googleusercontent.com)" spellcheck="false" autocomplete="off">
+            <input id="g-secret" type="text" placeholder="클라이언트 보안 비밀 (GOCSPX-…)" spellcheck="false" autocomplete="off">
+            <button id="g-save" type="button" class="btn">저장</button>
+          </details>
+        </div>
+        <div id="g-svc"></div>
+        <div class="row"><button id="g-login" type="button" class="btn">Google 계정으로 로그인</button><button id="g-logout" type="button" class="btn ghost hidden">로그아웃</button></div>
+        <p id="g-result" class="note"></p>
+      </details>
+      <h3>연결된 서버</h3>
+      <div id="mcp-installed"></div>
+      <h3>검색해서 연결</h3>
+      <form id="mcp-form" class="row"><input id="mcp-q" type="text" placeholder="예: github, filesystem, notion" spellcheck="false"><button class="btn">검색</button></form>
+      <div id="mcp-results"></div>
+      <details>
+        <summary>주소·명령으로 직접 연결</summary>
+        <input id="mcp-manual" type="text" placeholder="https://… 또는 npx -y 패키지이름" spellcheck="false">
+        <button id="mcp-manual-go" type="button" class="btn">안전성 확인</button>
+        <div id="mcp-manual-box"></div>
+      </details>
+    </section>
+
+    <section id="sec-tools" class="sec autosave hidden">
+      <h2>도구 · 단축키</h2>
+        <label class="check"><input id="set-filetools" type="checkbox"> AI가 파일을 찾고 수정하도록 허용</label>
+        <label>파일 도구 허용 폴더 (비우면 내 사용자 폴더, 여러 개는 ; 로 구분)
+          <input id="set-roots" type="text" placeholder="C:\Users\내이름\Documents; D:\작업" spellcheck="false">
+        </label>
+        <label>MCP 도구 실행 전 확인
+          <select id="set-mcpconfirm">
+            <option value="write">쓰기·확인되지 않은 도구만 확인 (권장)</option>
+            <option value="all">모든 도구를 매번 확인</option>
+            <option value="never">확인 안 함 (삭제 표시 도구는 계속 확인)</option>
+          </select>
+        </label>
+        <label class="check"><input id="set-mcpon" type="checkbox"> MCP 사용</label>
+      <div class="card noauto">
+        <h3>단축키 <span class="tag">전역 단축키 · 다른 프로그램이 쓰고 있으면 등록되지 않습니다</span></h3>
+        <label>대화창 열기 <input id="hk-chat" type="text" spellcheck="false" placeholder="CommandOrControl+Alt+C"></label>
+        <label>클립보드 AI 실행 (스킬을 켠 경우) <input id="hk-clip" type="text" spellcheck="false" placeholder="CommandOrControl+Alt+V"></label>
+        <label>설정 창 열기 <input id="hk-settings" type="text" spellcheck="false" placeholder="CommandOrControl+Alt+S"></label>
+        <div class="row"><button id="hk-save" type="button" class="btn">단축키 적용</button><span id="hk-note" class="note"></span></div>
+        <p class="note">예: CommandOrControl+Alt+C · Ctrl+Shift+F9 · 비우면 사용하지 않음</p>
+      </div>
+    </section>
+
+    <section id="sec-search" class="sec hidden">
+      <h2>AI 파일 검색</h2>
+      <p class="note">기존 AI 파일 검색 프로그램의 <b>index.db</b>를 읽기 전용으로 공유해 대화창의 <b>검색</b> 탭과 <b>/검색</b> 명령어에서 바로 찾습니다.</p>
+      <div class="card">
+        <h3>연결 상태</h3>
+        <div id="fs-set-stat" class="facts">확인 중…</div>
+        <div class="row">
+          <button id="fs-set-refresh" type="button" class="btn ghost">상태 새로고침</button>
+          <button id="fs-set-quick" type="button" class="btn ghost">투명 미니 검색바 열기</button>
+          <button id="fs-set-launch" type="button" class="btn ghost">AI 파일 검색 앱 열기</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>검색 설정</h3>
+        <label>index.db 경로 (비우면 기본 Downloads\AI_FileSearch 위치 자동 사용)
+          <div class="row">
+            <input id="fs-set-db" type="text" placeholder="C:\Users\...\AI_FileSearch\index.db" spellcheck="false">
+            <button id="fs-set-pick" type="button" class="btn ghost">파일 고르기</button>
+          </div>
+        </label>
+        <label>기본 검색 모드
+          <select id="fs-set-mode">
+            <option value="hybrid">하이브리드 (AI 의미 + 키워드)</option>
+            <option value="semantic">AI 의미 검색</option>
+            <option value="keyword">즉시 키워드 검색 (API 호출 없음)</option>
+          </select>
+        </label>
+        <label>기본 결과 개수
+          <select id="fs-set-topn">
+            <option value="10">10개</option>
+            <option value="20">20개</option>
+            <option value="30">30개</option>
+            <option value="50">50개</option>
+          </select>
+        </label>
+        <div class="row">
+          <button id="fs-set-save" type="button" class="btn">저장</button>
+          <span id="fs-set-note" class="note"></span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>검색 테스트</h3>
+        <form id="fs-set-testform" class="row">
+          <input id="fs-set-q" type="text" placeholder="예: ext:pdf 계약서, 여행 사진" spellcheck="false">
+          <button id="fs-set-test" type="submit" class="btn">검색</button>
+        </form>
+        <p id="fs-set-tres" class="note"></p>
+        <div id="fs-set-tlist"></div>
+      </div>
+    </section>
+
+    <section id="sec-privacy" class="sec autosave hidden">
+      <h2>개인정보 · 보안</h2>
+        <p class="note" id="enc-note"></p>
+        <label class="check"><input id="set-redact" type="checkbox"> AI에 보내기 전에 개인정보 가리기 (주민번호·카드·전화·이메일·키·비밀번호)</label>
+        <label class="check"><input id="set-savechat" type="checkbox"> 대화 기록 저장 (암호화되어 저장)</label>
+        <label class="check"><input id="set-clip" type="checkbox"> 클립보드 기록 켜기 (기본 꺼짐 · 메모리에만 보관)</label>
+        <div class="row">
+          <button id="set-clearchat" type="button" class="btn ghost">대화 기록 지우기</button>
+          <button id="set-clearall" type="button" class="btn ghost">모든 데이터 지우기</button>
+        </div>
+    </section>
+
+    <section id="sec-migrate" class="sec hidden">
+      <h2>이전 버전에서 가져오기 · 내보내기</h2>
+        <p class="note">예전 버전 클로드 비서의 설정·메모·할 일·알람·MCP 서버·API 키·구글 연결·대화 기록을 가져옵니다. (같은 윈도우 계정에서 쓰던 것만 읽을 수 있고, 이전 폴더는 수정하지 않습니다)</p>
+        <div class="row"><button id="mig-find" type="button" class="btn">이전 버전 찾기</button><button id="mig-pick" type="button" class="btn ghost">폴더 직접 고르기</button></div>
+        <div id="mig-list"></div>
+        <div id="mig-box" class="hidden">
+          <div id="mig-checks"></div>
+          <div class="row"><button id="mig-go" type="button" class="btn">선택한 것 가져오기</button></div>
+        </div>
+        <div id="mig-out"></div>
+        <div class="row"><button id="set-export" type="button" class="btn ghost">설정 내보내기 (키 제외)</button></div>
+    </section>
+
+    <section id="sec-diag" class="sec hidden">
+      <h2>문제 해결</h2>
+        <p class="note">기능이 작동하지 않거나 프로그램이 이상할 때 원인을 찾아 드립니다.</p>
+        <div class="row"><button id="diag-run" type="button" class="btn">진단 실행</button><button id="set-new" type="button" class="btn ghost">새 대화 시작</button></div>
+        <div id="diag-out"></div>
+    </section>
+
+    <section id="sec-theme" class="sec hidden">
+      <h2>화면 · 테마</h2>
+      <div class="card">
+        <h3>색상 모드</h3>
+        <div class="theme-pick" role="radiogroup" aria-label="색상 모드">
+          <button type="button" class="th-card" data-theme-val="dark" role="radio"><span class="th-sw dark"><i></i><i></i><i></i></span><b>다크 모드</b><small>어두운 배경 (기본)</small></button>
+          <button type="button" class="th-card" data-theme-val="light" role="radio"><span class="th-sw light"><i></i><i></i><i></i></span><b>화이트 모드</b><small>밝은 배경</small></button>
+          <button type="button" class="th-card" data-theme-val="system" role="radio"><span class="th-sw sys"><i></i><i></i><i></i></span><b>시스템 설정 따라가기</b><small>윈도우의 앱 모드에 맞춤</small></button>
+        </div>
+        <p id="th-note" class="note">대화창·말풍선·설정 창에 바로 적용됩니다. 캐릭터는 그대로입니다.</p>
+      </div>
+    </section>
+
+    <section id="sec-language" class="sec hidden">
+      <h2>언어</h2>
+      <div class="card">
+        <label for="set-language">앱 전체 언어
+          <select id="set-language">
+            <option value="ko">한국어</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <p class="note">설정, 대화, 도구, 알림, 메뉴 등 앱 전체 화면의 언어가 바뀝니다. 사용자가 입력한 대화와 스킬 이름, 외부 콘텐츠는 원문 그대로 유지됩니다.</p>
+      </div>
+    </section>
+
+    <section id="sec-about" class="sec hidden">
+      <h2>정보</h2>
+      <div class="card">
+        <p id="ab-info" class="note"></p>
+        <div class="row"><button id="ab-data" type="button" class="btn ghost">데이터 폴더 열기</button><button id="ab-log" type="button" class="btn ghost">오류 기록(log.txt) 열기</button></div>
+      </div>
+      <div class="card">
+        <h3>알아두면 좋은 것</h3>
+        <p class="note">· 캐릭터를 클릭하면 대화창, 끌면 들어 올립니다. 대화창·말풍선은 캐릭터와 겹치지 않게 자리를 찾아 따라다닙니다.<br>· 트레이 아이콘 우클릭: 방해 금지, 집중 타이머, 스킬 켜고 끄기.<br>· 대화창 명령: /도움 /집중 /방해금지 /알림 /스킬 이름</p>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+<script src="sound.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>

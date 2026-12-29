@@ -1,0 +1,16 @@
+.ax-bar{display:flex;flex-wrap:wrap;flex:none;gap:4px;padding:4px 6px}
+.ax-bar button{font:inherit;font-size:12px;white-space:nowrap;padding:3px 8px;cursor:pointer;border:1px solid #8886;border-radius:12px;background:transparent;color:inherit}
+.ax-bar button:hover{border-color:#d97757}
+.ax-bar button.rec{background:#c0392b;color:#fff}
+.ax-att{display:flex;gap:8px;align-items:center;padding:4px 8px;font-size:12px}
+.ax-att.hidden{display:none}
+.ax-att img{max-height:56px;max-width:120px;border:1px solid #8886}
+.ax-card{border:1px solid #8886;border-radius:8px;padding:8px;margin:6px 0;font-size:13px}
+.ax-card button{font:inherit;margin:6px 6px 0 0;cursor:pointer}
+.ax-row{display:flex;gap:6px;align-items:center;padding:2px 0}
+.ax-row span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ax-row button{margin:0}
+.ax-card textarea,.ax-card input[type=text]{width:100%;box-sizing:border-box;margin-top:4px;font:inherit}
+.ax-copy{float:right;font-size:11px;opacity:.5;cursor:pointer;border:0;background:transparent;color:inherit}
+.ax-copy:hover{opacity:1}
+.slash-menu{max-height:220px;overflow-y:auto}

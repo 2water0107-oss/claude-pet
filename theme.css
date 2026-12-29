@@ -1,0 +1,22 @@
+/* 화이트 모드 색상. (다크 모드는 각 화면 CSS 의 기본 색을 그대로 씀) 모든 창이 이 파일을 마지막에 불러옵니다. */
+html[data-theme="light"] {
+  --ink: #22303a;
+  --dim: #5a6975;
+  --panel: #fbfaf7;
+  --panel-2: #efebe3;
+  --line: #c4baab;
+  --mint: #16796a;
+  --err: #c23b22;
+  --skin: #d97757;
+  --eye: #141414;
+}
+/* 어두운 배경을 전제로 정해 둔 색들을 화이트 모드용으로 바꿈 */
+html[data-theme="light"] .card .ln + .ln { color: #43525d; }
+html[data-theme="light"] #input::placeholder { color: #7b8a95; }
+html[data-theme="light"] #nav button:hover { background: rgba(0, 0, 0, .05); }
+html[data-theme="light"] .skill.on { border-color: #79b8aa; }
+html[data-theme="light"] .skill .sk-status.ok, html[data-theme="light"] .ok, html[data-theme="light"] .krow .nm span.use { color: #1b7f4d; }
+html[data-theme="light"] .skill .sk-status.wait, html[data-theme="light"] .skill .sk-warn, html[data-theme="light"] .krow .nm span.rest { color: #9a6700; }
+html[data-theme="light"] .led.gray { background: #9aa7b0; }
+html[data-theme="light"] .rz:hover { background: rgba(22, 121, 106, .3); }
+html[data-theme="light"] ::-webkit-scrollbar-thumb { background: var(--line); }

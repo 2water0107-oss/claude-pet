@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko" data-i18n-page="pet">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>클로드 비서</title>
+<link rel="stylesheet" href="pet.css">
+</head>
+<body>
+<div id="root">
+  <button id="dock-tab" type="button" aria-label="Show"></button>
+  <div id="pet-wrap">
+    <svg id="think-fx" viewBox="0 0 200 56" width="200" height="56" shape-rendering="crispEdges" aria-hidden="true"></svg>
+    <svg id="pet" viewBox="0 0 160 106" width="160" height="106" shape-rendering="crispEdges" role="img" aria-label="클로드 비서">
+      <ellipse id="shadow" cx="80" cy="103" rx="54" ry="3" shape-rendering="geometricPrecision"/>
+      <g id="legs">
+        <rect class="skin legA" x="30"  y="80" width="11" height="22"/>
+        <rect class="skin legB" x="52"  y="80" width="11" height="22"/>
+        <rect class="skin legB" x="96"  y="80" width="11" height="22"/>
+        <rect class="skin legA" x="118" y="80" width="11" height="22"/>
+      </g>
+      <g id="body-g">
+        <g id="head">
+          <rect id="armL" class="skin" x="0"   y="40" width="22" height="20"/>
+          <rect id="armR" class="skin" x="138" y="40" width="22" height="20"/>
+          <rect id="body" class="skin" x="20"  y="10" width="120" height="70"/>
+          <g id="eyes">
+            <rect id="eyeL" class="eye" x="45"  y="29" width="11" height="22"/>
+            <rect id="eyeR" class="eye" x="104" y="29" width="11" height="22"/>
+          </g>
+          <g id="acc">
+            <g class="acc" data-acc="scarf"><rect fill="#c0392b" x="20" y="66" width="120" height="9"/><rect fill="#a5301f" x="108" y="75" width="12" height="17"/></g>
+            <g class="acc" data-acc="glasses" fill="#262626">
+              <rect x="38" y="24" width="26" height="3"/><rect x="38" y="54" width="26" height="3"/><rect x="38" y="24" width="3" height="33"/><rect x="61" y="24" width="3" height="33"/>
+              <rect x="97" y="24" width="26" height="3"/><rect x="97" y="54" width="26" height="3"/><rect x="97" y="24" width="3" height="33"/><rect x="120" y="24" width="3" height="33"/>
+              <rect x="64" y="36" width="33" height="3"/>
+            </g>
+            <g class="acc" data-acc="cap"><rect fill="#3b6ea5" x="44" y="-6" width="72" height="16"/><rect fill="#2a4f78" x="30" y="6" width="100" height="6"/></g>
+            <g class="acc" data-acc="crown"><rect fill="#f2c94c" x="42" y="2" width="76" height="9"/><rect fill="#f2c94c" x="42" y="-8" width="10" height="10"/><rect fill="#f2c94c" x="75" y="-12" width="10" height="14"/><rect fill="#f2c94c" x="108" y="-8" width="10" height="10"/><rect fill="#d6453d" x="76" y="4" width="8" height="5"/></g>
+            <g class="acc" data-acc="ribbon"><rect fill="#ff7aa8" x="26" y="-2" width="14" height="14"/><rect fill="#ff7aa8" x="44" y="-2" width="14" height="14"/><rect fill="#e0457b" x="38" y="2" width="8" height="8"/></g>
+            <g class="acc" data-acc="flower"><rect fill="#ff9ecb" x="104" y="-8" width="8" height="8"/><rect fill="#ff9ecb" x="104" y="8" width="8" height="8"/><rect fill="#ff9ecb" x="96" y="0" width="8" height="8"/><rect fill="#ff9ecb" x="112" y="0" width="8" height="8"/><rect fill="#f2c94c" x="104" y="0" width="8" height="8"/></g>
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+</div>
+<script src="i18n.js"></script>
+<script src="fx.js"></script>
+<script src="pet.js"></script>
+</body>
+</html>

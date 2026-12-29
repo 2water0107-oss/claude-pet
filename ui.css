@@ -1,0 +1,148 @@
+:root {
+  --ink: #e6eef2;
+  --dim: #8fa3b0;
+  --panel: #14202b;
+  --panel-2: #1b2b39;
+  --line: #2f4659;
+  --mint: #7fd6c8;
+  --err: #ff9a85;
+  --skin: #d97757;
+  --eye: #141414;
+  --font: "D2Coding", "Cascadia Mono", "Consolas", "Malgun Gothic", "Apple SD Gothic Neo", monospace;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden; background: transparent;
+  font-family: var(--font); color: var(--ink); user-select: none;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+.hidden { display: none !important; }
+
+.led {
+  width: 8px; height: 8px; background: var(--skin); display: inline-block;
+}
+:focus-visible { outline: 2px solid var(--mint); outline-offset: 1px; }
+/* ───────── 탭 / 화면 ───────── */
+#tabs { flex: none; display: flex; background: var(--panel-2); border-bottom: 2px solid var(--line); }
+#tabs button {
+  flex: 1; height: 30px; border: 0; background: transparent; color: var(--dim); cursor: pointer; font-size: 12px;
+}
+#tabs button:hover { color: var(--ink); }
+#tabs button.on { color: var(--ink); box-shadow: inset 0 -3px 0 var(--skin); }
+.view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.view.scroll { display: block; overflow-y: auto; padding: 12px 14px; font-size: 12px; user-select: text; }
+.view.scroll::-webkit-scrollbar { width: 8px; }
+.view.scroll::-webkit-scrollbar-thumb { background: var(--line); }
+
+/* ───────── 도구 ───────── */
+details { margin-bottom: 10px; border: 2px solid var(--line); background: var(--panel-2); }
+summary { cursor: pointer; padding: 7px 10px; font-size: 12px; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "▸ "; color: var(--skin); }
+details[open] > summary::before { content: "▾ "; }
+details > :not(summary) { margin-left: 10px; margin-right: 10px; }
+details > :last-child { margin-bottom: 10px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; margin-bottom: 4px; }
+.row.chips { gap: 5px; }
+.chip {
+  padding: 3px 8px; border: 2px solid var(--line); background: transparent; cursor: pointer; font-size: 11px; color: var(--ink);
+}
+.chip:hover { border-color: var(--mint); }
+.narrow { width: 64px !important; }
+.big { margin: 8px 0 2px; font-size: 22px; letter-spacing: .04em; color: var(--mint); }
+.big.sm { font-size: 15px; margin: 0; }
+.stat { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+.stat span { width: 44px; color: var(--dim); }
+.stat b { width: 86px; text-align: right; font-weight: 400; font-size: 11px; }
+.bar { flex: 1; height: 10px; background: var(--panel); border: 2px solid var(--line); }
+.bar i { display: block; height: 100%; width: 0; background: var(--mint); }
+.bar i.hot { background: var(--skin); }
+.check { display: flex; align-items: center; gap: 6px; color: var(--ink) !important; }
+.check input { width: auto !important; margin: 0 !important; }
+.list-item {
+  display: flex; align-items: center; gap: 4px; padding: 5px 0; border-top: 1px solid var(--line);
+}
+.list-item .txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ───────── MCP ───────── */
+h3 { margin: 14px 0 6px; font-size: 12px; display: flex; align-items: center; justify-content: space-between; }
+.card { margin-top: 8px; padding: 8px 10px; background: var(--panel-2); border: 2px solid var(--line); }
+.card .nm { font-size: 12px; word-break: break-all; }
+.card .ds { margin: 4px 0 6px; color: var(--dim); line-height: 1.45; }
+.card code, .cmd {
+  display: block; margin-top: 6px; padding: 6px; background: var(--panel); color: var(--mint);
+  word-break: break-all; white-space: pre-wrap; font-size: 11px;
+}
+
+/* ───────── 설정 / 입력 공통 ───────── */
+.view label { display: block; margin-bottom: 10px; color: var(--dim); }
+.view select, .view input[type=text], .view input[type=password], .view input[type=number] {
+  display: block; width: 100%; margin-top: 4px; padding: 6px 8px; font-size: 12px;
+  background: var(--panel); border: 2px solid var(--line); color: var(--ink); outline: 0; user-select: text;
+}
+.row input[type=text] { flex: 1; margin-top: 0; min-width: 0; }
+.row input[type=number] { margin-top: 0; }
+.view select:focus, .view input:focus { border-color: var(--mint); }
+details input[type=text], #calc-in { margin-top: 8px; }
+.note { margin: 6px 0; color: var(--dim); line-height: 1.5; font-size: 11px; }
+#set-note { min-height: 16px; color: var(--mint); }
+.btn { padding: 6px 10px; border: 0; cursor: pointer; font-size: 12px; background: var(--skin); color: #1a0f0a; }
+.btn.ghost { background: var(--line); color: var(--ink); }
+.btn:hover { filter: brightness(1.12); }
+.btn:disabled { opacity: .5; cursor: default; }
+
+/* ───────── 연결 상태 / 보내기·중지 ───────── */
+.status { flex: none; display: flex; align-items: center; gap: 8px; padding: 5px 12px; font-size: 11px; color: var(--dim); background: var(--panel); border-bottom: 1px solid var(--line); }
+.status span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.led.gray { background: #5f7686; }
+.led.green { background: #5fd49a; }
+.led.red { background: var(--err); }
+.led.amber { background: #f0c05a; animation: dots 1s steps(1) infinite; }
+#btn-send.stop { background: var(--err); }
+.msg.tool { color: var(--dim); font-size: 11px; padding-left: 10px; border-left: 3px solid var(--line); }
+.msg.note { color: var(--mint); font-size: 11px; }
+.tag { font-size: 10px; color: var(--mint); margin-left: 6px; }
+.row.between { justify-content: space-between; }
+
+/* ───────── MCP 카드 · 안전성 ───────── */
+.srv { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-top: 1px solid var(--line); }
+.srv .nm { flex: 1; min-width: 0; }
+.srv .nm b { font-weight: 400; }
+.srv .sub { display: block; color: var(--dim); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.srv .err { display: block; color: var(--err); font-size: 10px; line-height: 1.4; white-space: normal; }
+.risk { display: inline-block; padding: 2px 8px; font-size: 11px; color: #12202b; }
+.risk.low { background: #5fd49a; } .risk.mid { background: #f0c05a; } .risk.high { background: var(--err); }
+.facts { margin: 6px 0; font-size: 11px; line-height: 1.5; }
+.facts div { display: flex; gap: 8px; }
+.facts span { width: 84px; flex: none; color: var(--dim); }
+.warns { margin: 6px 0; padding: 0; list-style: none; font-size: 11px; line-height: 1.5; }
+.warns li { padding: 4px 8px; margin-bottom: 3px; border-left: 3px solid var(--line); background: var(--panel); }
+.warns li.high { border-color: var(--err); } .warns li.mid { border-color: #f0c05a; } .warns li.low { border-color: var(--mint); }
+.perms { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.perms span { padding: 2px 6px; font-size: 10px; border: 1px solid var(--line); }
+.perms span.high { border-color: var(--err); color: var(--err); }
+.diag-item { padding: 5px 0; border-top: 1px solid var(--line); font-size: 11px; line-height: 1.5; }
+.diag-item .fix { color: var(--dim); display: block; }
+.ok { color: #5fd49a; } .bad { color: var(--err); }
+
+/* ───────── 여러 API 키 ───────── */
+h4 { margin: 12px 0 6px; font-size: 12px; font-weight: 400; color: var(--ink); }
+.view textarea {
+  display: block; width: 100%; margin-top: 4px; padding: 6px 8px; font-size: 11px; resize: vertical;
+  background: var(--panel); border: 2px solid var(--line); color: var(--ink); outline: 0; user-select: text;
+}
+.view textarea:focus { border-color: var(--mint); }
+.keybox { margin-bottom: 6px; }
+.keybox .kh { color: var(--dim); font-size: 11px; margin: 6px 0 2px; }
+.krow { display: flex; align-items: center; gap: 4px; padding: 4px 0; border-top: 1px solid var(--line); font-size: 11px; }
+.krow .nm { flex: 1; min-width: 0; }
+.krow .nm span { display: block; color: var(--dim); font-size: 10px; }
+.krow .nm span.rest { color: #f0c05a; } .krow .nm span.bad { color: var(--err); } .krow .nm span.use { color: #5fd49a; }
+
+
+.swatch-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+
+/* 눈 위치 슬라이더 */
+.view input[type="range"] { width: 100% !important; padding: 0; accent-color: var(--skin); }
+#mig-checks .check { margin-bottom: 6px; }
+#mig-out { white-space: pre-wrap; }

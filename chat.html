@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko" data-i18n-page="chat">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>클로드 비서 대화</title>
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="addons/chat.css">
+</head>
+<body>
+  <section id="chat" aria-label="클로드 비서 창">
+    <header>
+      <span class="title"><i class="led"></i>클로드 비서</span>
+      <div class="hd-btns hbtns">
+        <button id="btn-dnd" type="button" title="방해 금지 켜기/끄기">🔔</button>
+        <button id="btn-tools" type="button" title="빠른 도구 (/도구)">🧰</button>
+        <button id="btn-quick" type="button" title="투명 미니 검색바 열기">🔎</button>
+        <button id="btn-settings" type="button" title="설정 창 열기">⚙</button>
+        <button id="btn-full" type="button" title="전체화면 (F11)">⛶</button>
+        <button id="btn-close" type="button" title="닫기 (Esc)">✕</button>
+      </div>
+    </header>
+    <div id="status" class="status"><i id="status-led" class="led gray"></i><span id="status-text">연결 상태 확인 중…</span><span id="live-badges" class="live-badges"></span></div>
+
+    <!-- 대화 -->
+    <div id="view-chat" class="view">
+      <div id="log" role="log" aria-live="polite"></div>
+      <div id="slash-menu" class="slash-menu hidden" role="listbox" aria-label="슬래시 명령"></div>
+      <form id="composer" autocomplete="off">
+        <span class="prompt">&gt;</span>
+        <textarea id="input" rows="1" placeholder="말씀하십시오… (/검색 · /도구 · /알림 · /도움)" spellcheck="false"></textarea>
+        <button id="btn-send" type="submit" title="보내기 (Enter)">보내기</button>
+      </form>
+    </div>
+  </section>
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+<script src="chat.js"></script>
+<script src="panels.js"></script>
+<script src="addons/chat.js"></script>
+</body>
+</html>
